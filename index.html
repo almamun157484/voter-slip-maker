@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>নির্বাচন ভোটার স্লিপ মেকার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Baloo+Da+2:wght@400;500;600;700&family=Anek+Bangla:wght@400;500;600;700&family=Atma:wght@400;500;600;700&family=Mina:wght@400;700&family=Tiro+Bangla&family=Galada&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f1f6f3;--card:#fff;--tx:#14231d;--mut:#5c6f66;--bd:#d5e2db;--pri:#0b7a55;--pri2:#095f43;--acc:#4338ca;--in:#f8fbf9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1815;--card:#17241f;--tx:#e6f1ec;--mut:#9bb0a6;--bd:#2b3f37;--in:#10201a}}
+:root[data-theme="dark"]{--bg:#0f1815;--card:#17241f;--tx:#e6f1ec;--mut:#9bb0a6;--bd:#2b3f37;--in:#10201a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:780px;margin:0 auto;padding:14px}
+h1{text-align:center;color:var(--pri);margin:6px 0 12px;font-size:1.5rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.card h2{margin:0 0 10px;font-size:1.1rem;display:flex;align-items:center;gap:8px}
+.n{background:var(--pri);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
+input[type=text],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--tx);font:inherit}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:.82rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.drop{border:2px dashed var(--pri);border-radius:12px;padding:12px;text-align:center;background:var(--in)}
+.drop img{max-height:70px;max-width:100%;display:block;margin:6px auto 0;border-radius:6px}
+.drop input{max-width:100%}
+button{background:var(--pri);color:#fff;border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.pt{background:var(--acc)}
+button.out{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+button:disabled{opacity:.6;cursor:wait}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--in);color:var(--tx);border:1.5px solid var(--bd)}
+.chips button.on{border-color:var(--pri);background:#d9f3e8;color:var(--pri2)}
+:root[data-theme="dark"] .chips button.on{background:#0f3a2b;color:#bfeedd}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--in);padding:10px;border-radius:8px}
+.checks label{margin:0;font-weight:500;display:flex;gap:5px;align-items:center}
+.hint{color:var(--mut);font-size:.82rem}
+.sheetwrap{background:#475569;padding:10px;border-radius:10px;overflow:hidden}
+.sheet{background:#fff;color:#111;display:grid;gap:8px;padding:18px;margin:0 auto;font-family:"Hind Siliguri",sans-serif}
+.slip{--c1:#0b7a55;--c2:#14a06e;--bg2:#effaf5;--dk:#0a4d36;border:1.5px solid var(--c1);border-radius:9px;overflow:hidden;font-size:calc(10px*var(--fs,1));background:#fff;display:flex;flex-direction:column;min-width:0}
+.hd{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;text-align:center;font-weight:700;padding:3px 4px;font-size:1.15em}
+.mid{display:flex;align-items:center;gap:5px;padding:4px 6px;background:var(--bg2)}
+.ph,.sy{width:var(--ps,40px);height:var(--ps,40px);border-radius:6px;object-fit:cover;background:#fff;border:1px solid var(--c2);display:flex;align-items:center;justify-content:center;font-size:7px;color:#789;flex:none}
+.sy{object-fit:contain}
+.cn{flex:1;text-align:center;font-weight:700;font-size:1.2em;line-height:1.2;color:var(--dk)}
+.cn small{display:block;font-weight:500;font-size:.8em;color:#444}
+.info{padding:3px 7px;line-height:1.35;flex:1;overflow:hidden}
+.info b{color:var(--dk);font-size:1.1em}
+.ft{display:flex;justify-content:space-between;gap:4px;padding:2px 6px;background:var(--c1);color:#fff;font-size:.78em}
+.ft i{font-style:normal;white-space:nowrap;font-weight:600;letter-spacing:.2px}
+.d2 .slip{--c1:#4338ca;--c2:#6366f1;--bg2:#eef2ff;--dk:#312e81;display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto 1fr auto}
+.d2 .hd,.d2 .ft{grid-column:1/3}
+.d2 .mid{flex-direction:column;justify-content:center;padding:4px;gap:3px;grid-row:2}
+.d2 .cn{font-size:.95em}
+.d2 .info{grid-row:2;grid-column:2}
+.d3 .slip{--c1:#c2410c;--c2:#f59e0b;--bg2:#fff7ed;--dk:#7c2d12}
+.d3 .sy{width:calc(var(--ps,40px)*1.45);height:calc(var(--ps,40px)*1.45);border-width:2px}
+.d3 .ph{width:calc(var(--ps,40px)*.85);height:calc(var(--ps,40px)*.85);border-radius:50%}
+.d3 .mid{flex-direction:row-reverse}
+.d4 .slip{--c1:#0f172a;--c2:#94a3b8;--bg2:#fff;--dk:#0f172a;border:1px solid #cbd5e1}
+.d4 .hd{background:none;color:#0f172a;border-bottom:2px solid #0f172a;margin:0 7px;padding:3px 0}
+.d4 .ft{background:none;color:#475569;border-top:1px dashed #94a3b8;margin:0 7px;padding:2px 0}
+.d4 .mid{padding:4px 7px}
+.foot{text-align:center;color:var(--mut);padding:10px 0 24px;font-size:.95rem}
+.foot a{color:var(--pri);font-weight:700;text-decoration:none}.foot a:hover{text-decoration:underline}
+#stage{position:fixed;left:-99999px;top:0}
+body{background:var(--bg)}
+:root{--bg:#f5f6f2;--pri:#0f766e;--pri2:#115e59}
+.wrap{max-width:820px}
+.top{display:flex;gap:14px;align-items:center;padding:20px 2px 18px}
+.logo{width:56px;height:56px;border-radius:18px;background:linear-gradient(145deg,#0f766e,#14b8a6);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,118,110,.35);flex:none}
+.top h1{margin:0;text-align:left;font-size:1.45rem;color:var(--tx);line-height:1.25}
+.top p{margin:2px 0 0;color:var(--mut);font-size:.92rem}
+.card{border:1px solid var(--bd);border-radius:22px;padding:18px;box-shadow:none;margin-bottom:16px}
+.card h2{font-size:1.15rem;margin-bottom:12px}
+.n{width:30px;height:30px;border-radius:50%;background:var(--tx);color:var(--card);transform:none}
+input[type=text],select,textarea{border-radius:12px;padding:11px 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid #14b8a6;outline-offset:1px;border-color:transparent}
+button{background:var(--pri);border-radius:12px;box-shadow:none;padding:11px 16px}
+button.pt{background:var(--tx);color:var(--card)}
+button.out{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+.chips button{border-radius:12px;background:var(--card);color:var(--tx);border:1.5px solid var(--bd)}
+.chips button.on{background:var(--tx);color:var(--card);border-color:var(--tx)}
+#designs button::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:#0b7a55}
+#designs [data-d=d2]::before{background:#4338ca}#designs [data-d=d3]::before{background:#c2410c}#designs [data-d=d4]::before{background:#0f172a;box-shadow:0 0 0 1px #94a3b8}
+.drop{border:1.5px dashed #94a3a0;border-radius:16px;background:var(--in)}
+.drop:hover{border-color:var(--pri)}
+.sheetwrap{background:var(--in);border:1px solid var(--bd);border-radius:16px}
+.sheet{box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.ft{justify-content:center;font-size:.8em}
+.foot{padding:8px 0 28px}
+.steps{padding-left:20px;margin:6px 0 12px}.steps li{margin-bottom:8px}
+#vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="18" height="9" rx="2"/><path d="M8 12V9M16 12V9"/><rect x="8" y="2.5" width="8" height="8" rx="1.2" fill="rgba(255,255,255,.2)"/><path d="M10.3 6.5l1.3 1.3 2.3-2.6"/></svg></div><div><h1>নির্বাচন ভোটার স্লিপ মেকার</h1><p>তালিকা ও প্রার্থীর তথ্য দিন — মুহূর্তে প্রিন্ট-রেডি A4 স্লিপ পান · <a href="#guide" style="color:var(--pri);font-weight:600">ব্যবহার নির্দেশিকা</a></p></div></header>
+
+<div class="card">
+<h2><span class="n">১</span>ভোটার তালিকা</h2>
+<div class="row">
+<div class="drop"><b>ভোটার তালিকা PDF আপলোড</b><div class="hint">যেকোনো তালিকা (এক বা একাধিক ফাইল)</div><input type="file" id="pdf" accept=".pdf,application/pdf" multiple></div>
+<div class="drop"><b>অথবা CSV ফাইল</b><div class="hint">ক্রমিক, ভোটার নং, নাম, পিতা, মাতা, পেশা, জন্ম, ঠিকানা</div><input type="file" id="csv" accept=".csv,.txt"></div>
+</div>
+<div class="hint" id="pst" style="margin-top:6px"></div>
+<label>তালিকা (PDF থেকে পড়ার পর এখানে দেখাবে — ভুল থাকলে ঠিক করুন)</label>
+<textarea id="list" placeholder="১, ১২৩৪৫৬৭৮, মোঃ আব্দুল করিম, মোঃ রহিম, মোছাঃ ফাতেমা, কৃষি, ০১/০১/১৯৮০, গ্রাম: উত্তরপাড়া"></textarea>
+<div class="row" style="margin-top:8px"><button id="apply">তালিকা প্রয়োগ করুন</button><button class="out" id="demo">নমুনা তালিকা</button></div>
+<div class="hint" id="cnt"></div>
+</div>
+
+<div class="card">
+<h2><span class="n">২</span>প্রার্থী ও স্লিপের তথ্য</h2>
+<div class="row">
+<div class="drop">প্রার্থীর ছবি<input type="file" id="photo" accept="image/*"><img id="photoP" alt="" hidden></div>
+<div class="drop">মার্কা/প্রতীকের ছবি<input type="file" id="symbol" accept="image/*"><img id="symbolP" alt="" hidden></div>
+</div>
+<div class="checks" style="margin-top:10px"><label><input type="checkbox" id="showPh" checked>স্লিপে প্রার্থীর ছবি থাকবে</label><label><input type="checkbox" id="showSy" checked>স্লিপে প্রতীক/মার্কার ছবি থাকবে</label></div>
+<div class="row">
+<div><label>প্রার্থীর নাম</label><input type="text" id="cand" placeholder="যেমন: মোঃ আব্দুল করিম"></div>
+<div><label>মার্কা/প্রতীকের নাম</label><input type="text" id="mark" placeholder="যেমন: ধানের শীষ"></div>
+</div>
+<div class="row">
+<div><label>নির্বাচনের শিরোনাম</label><input type="text" id="title" value="জাতীয় সংসদ নির্বাচন"></div>
+<div><label>ভোটের তারিখ</label><input type="text" id="date" placeholder="যেমন: ১২ ফেব্রুয়ারি ২০২৭"></div>
+</div>
+<label>ভোটকেন্দ্রের নাম</label><input type="text" id="center" placeholder="যেমন: ১নং ওয়ার্ড সরকারি প্রাথমিক বিদ্যালয়">
+<label>স্লোগান / সংক্ষিপ্ত আবেদন</label><input type="text" id="slogan" value="আপনার মূল্যবান ভোট দিন">
+<label>ভোটার এলাকা</label><input type="text" id="area" placeholder="যেমন: ময়মনসিংহ-১, ঈশ্বরগঞ্জ">
+</div>
+
+<div class="card">
+<h2><span class="n">৩</span>ডিজাইন ও সেটআপ</h2>
+<div class="chips" id="designs">
+<button data-d="d1" class="on">১. ক্লাসিক গ্রিন</button><button data-d="d2">২. সাইডবার</button><button data-d="d3">৩. প্রতীক-ফোকাস</button><button data-d="d4">৪. মিনিমাল</button>
+</div>
+<div class="row">
+<div><label>প্রতি পাতায় স্লিপ</label>
+<select id="per"><option value="6">৬টি স্লিপ</option><option value="8" selected>৮টি স্লিপ</option><option value="10">১০টি স্লিপ</option><option value="12">১২টি স্লিপ</option><option value="14">১৪টি স্লিপ</option><option value="16">১৬টি স্লিপ</option><option value="18">১৮টি স্লিপ</option></select></div>
+<div><label>লেখার সাইজ: <span id="fsv">১০০</span>%</label><input type="range" id="fs" min="70" max="140" value="100" style="width:100%"></div>
+</div>
+<label>বাংলা ফন্ট</label>
+<select id="font"><option value="Hind Siliguri">হিন্দ শিলিগুড়ি (ডিফল্ট)</option><option value="Noto Sans Bengali">নোটো সান্স বাংলা</option><option value="Noto Serif Bengali">নোটো সেরিফ বাংলা</option><option value="Baloo Da 2">বালু দা ২</option><option value="Anek Bangla">অনেক বাংলা</option><option value="Atma">আত্মা</option><option value="Mina">মীনা</option><option value="Tiro Bangla">তিরো বাংলা</option><option value="Galada">গালাদা (সাজানো)</option></select>
+<label>পাতার ধরন</label>
+<div class="chips" id="ori"><button data-o="p" class="on">📄 পোর্ট্রেট</button><button data-o="l">🖼️ ল্যান্ডস্কেপ</button></div>
+<label>স্লিপে যে তথ্য থাকবে</label>
+<div class="checks" id="fields">
+<label><input type="checkbox" value="sl" checked>ক্রমিক নং</label>
+<label><input type="checkbox" value="no" checked>ভোটার নং</label>
+<label><input type="checkbox" value="name" checked>নাম</label>
+<label><input type="checkbox" value="father" checked>পিতা/স্বামী</label>
+<label><input type="checkbox" value="mother" checked>মাতা</label>
+<label><input type="checkbox" value="job" checked>পেশা</label>
+<label><input type="checkbox" value="dob">জন্ম তারিখ</label>
+<label><input type="checkbox" value="addr" checked>ঠিকানা</label>
+<label><input type="checkbox" value="area">ভোটার এলাকা</label>
+<label><input type="checkbox" value="center" checked>ভোটকেন্দ্র</label>
+</div>
+</div>
+
+<div class="card">
+<h2><span class="n">৪</span>লাইভ প্রিভিউ ও PDF ডাউনলোড</h2>
+<div class="row" style="margin-bottom:8px">
+<label style="display:flex;gap:6px;align-items:center;margin:0;min-width:100%"><input type="checkbox" id="bw" checked> সাদা-কালো PDF (প্রিন্টের জন্য)</label>
+<button class="pt" id="dp">⬇️ PDF — পোর্ট্রেট</button>
+<button class="pt" id="dl">⬇️ PDF — ল্যান্ডস্কেপ</button>
+</div>
+<div class="hint" id="st" style="margin-bottom:8px"></div>
+<div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:8px"><button class="out" id="pp">◀</button><b id="pg"></b><button class="out" id="pn">▶</button></div>
+<div class="sheetwrap" id="sw"></div>
+</div>
+
+<div class="card" id="guide">
+<h2><span class="n">?</span>কিভাবে ব্যবহার করবেন</h2>
+<div id="vid"></div>
+<ol class="steps">
+<li><b>ভোটার তালিকা দিন।</b> ওপরের ঘর থেকে তালিকার PDF বা CSV আপলোড করুন, অথবা নিচের ঘরে সরাসরি লিখুন/পেস্ট করুন (প্রতি লাইনে একজন, কমা দিয়ে আলাদা)। তারপর তালিকা মিলিয়ে ভুল থাকলে ঠিক করে <b>"তালিকা প্রয়োগ করুন"</b> চাপুন।</li>
+<li><b>প্রার্থীর তথ্য দিন।</b> প্রার্থীর ছবি, মার্কার ছবি, নাম, মার্কা, ভোটের তারিখ, ভোটকেন্দ্র ও স্লোগান লিখুন। ছবি বা প্রতীক না চাইলে চেকবক্স থেকে বাদ দিন।</li>
+<li><b>ডিজাইন বেছে নিন।</b> ৪টি ডিজাইন, বাংলা ফন্ট, প্রতি পাতায় ৬ থেকে ১৮টি স্লিপ এবং পোর্ট্রেট/ল্যান্ডস্কেপ আপনার মতো ঠিক করুন। কোন কোন তথ্য স্লিপে যাবে তাও টিক দিয়ে ঠিক করা যায়।</li>
+<li><b>প্রিভিউ দেখুন।</b> নিচের পাতায় ◀ ▶ চেপে সব পাতা দেখে নিন। লেখা কেটে গেলে লেখার সাইজ কমান বা কিছু তথ্য বাদ দিন।</li>
+<li><b>PDF নামান ও প্রিন্ট করুন।</b> পোর্ট্রেট বা ল্যান্ডস্কেপ বোতাম চাপুন। প্রিন্টের সময় কাগজ A4 এবং স্কেল 100% (Actual size) রাখুন।</li>
+</ol>
+<div class="hint"><b>টিপস:</b> সাদা-কালো প্রিন্টে কালি বাঁচাতে "সাদা-কালো PDF" টিক রাখুন। ছাপানোর আগে নাম ও ভোটার নম্বর অবশ্যই মিলিয়ে নিন। আপনার দেওয়া সব তথ্য ও ছবি আপনার ব্রাউজারেই থাকে।</div>
+</div>
+<!-- AD SLOT: এখানে বিজ্ঞাপনের কোড বসাতে পারেন -->
+<div class="foot">Create by <a href="https://www.facebook.com/rtmamun11" target="_blank" rel="noopener noreferrer">MAMUN</a></div>
+</div>
+<div id="stage"></div>
+
+<script>
+var B="০১২৩৪৫৬৭৮৯",bn=function(n){return String(n).replace(/\d/g,function(d){return B[d]})},en=function(s){return String(s).replace(/[০-৯]/g,function(d){return B.indexOf(d)})};
+var $=function(i){return document.getElementById(i)};
+var voters=[],page=0,design="d1",ori="p",imgs={photo:"",symbol:""};
+var FB='<svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M16.7 15.5l.5-3.5h-3.4V9.8c0-1 .5-1.9 2-1.9h1.5V4.9s-1.4-.2-2.7-.2c-2.8 0-4.6 1.7-4.6 4.7V12H7v3.5h3V24h3.8v-8.5z"/></svg>';
+var LP={6:[2,3],8:[2,4],10:[2,5],12:[2,6],14:[2,7],16:[2,8],18:[3,6]},LL={6:[3,2],8:[4,2],10:[5,2],12:[4,3],14:[5,3],16:[4,4],18:[6,3]};
+var demo=[];for(var i=1;i<=24;i++)demo.push({sl:bn(i),no:bn(10000000+i),name:"ভোটারের নাম",father:"পিতার নাম",mother:"মাতার নাম",job:"কৃষি",dob:"০১/০১/১৯৮০",addr:"গ্রাম, ইউনিয়ন, উপজেলা"});
+function parse(t){return t.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l,i){var c=l.split(/,|\t/).map(function(x){return x.trim()});if(i===0&&/ক্রমিক|serial|name/i.test(l)&&!/[০-৯0-9]/.test(c[0]))return null;return{sl:c[0]||bn(i+1),no:c[1]||"",name:c[2]||"",father:c[3]||"",mother:c[4]||"",job:c[5]||"",dob:c[6]||"",addr:c[7]||""}}).filter(Boolean)}
+function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fl(){var o={};document.querySelectorAll("#fields input").forEach(function(c){o[c.value]=c.checked});return o}
+function slip(v,f){
+ var h=function(k,l,val){return f[k]&&val?'<div>'+l+': '+esc(val)+'</div>':''};
+ var ph=!$("showPh").checked?'':imgs.photo?'<img class="ph" src="'+imgs.photo+'">':'<div class="ph">ছবি</div>';
+ var sy=!$("showSy").checked?'':imgs.symbol?'<img class="sy" src="'+imgs.symbol+'">':'<div class="sy">প্রতীক</div>';
+ var cn=esc($("cand").value)||"প্রার্থীর নাম",mk=esc($("mark").value)||"মার্কা";
+ var head=[f.sl&&v.sl?"ক্রঃ নং: "+esc(v.sl):"",f.no&&v.no?"ভোটার নং: "+esc(v.no):""].filter(Boolean).join(" | ");
+ return '<div class="slip"><div class="hd">'+esc($("title").value)+($("date").value?' — '+esc($("date").value):'')+'</div>'
+ +'<div class="mid">'+ph+'<div class="cn">'+cn+'<small>মার্কা: '+mk+'</small><small>'+esc($("slogan").value)+'</small></div>'+sy+'</div>'
+ +'<div class="info">'+(head?'<div><b>'+head+'</b></div>':'')+(f.name?'<div><b>নাম: '+esc(v.name)+'</b></div>':'')
+ +h("father","পিতা/স্বামী",v.father)+h("mother","মাতা",v.mother)+h("job","পেশা",v.job)+h("dob","জন্ম তারিখ",v.dob)+h("addr","ঠিকানা",v.addr)+h("center","ভোটকেন্দ্র",$("center").value)+h("area","ভোটার এলাকা",$("area").value)+'</div>'
+ +'<div class="ft"><i>'+FB+' MD AL MAMUN</i></div></div>';
+}
+function dims(){return ori==="p"?[794,1123]:[1123,794]}
+function sheet(list){
+ var per=+$("per").value,g=(ori==="p"?LP:LL)[per],d=dims(),f=fl(),s=document.createElement("div");
+ s.className="sheet "+design;s.style.fontFamily='"'+$("font").value+'","Hind Siliguri",sans-serif';
+ s.style.cssText="width:"+d[0]+"px;height:"+d[1]+"px;grid-template-columns:repeat("+g[0]+",minmax(0,1fr));grid-template-rows:repeat("+g[1]+",minmax(0,1fr))";
+ var cH=(d[1]-36-(g[1]-1)*8)/g[1];s.style.setProperty("--fs",$("fs").value/100*(cH<150?.82:cH<190?.92:1));
+ s.style.setProperty("--ps",Math.max(22,Math.min(42,Math.round(cH*.2)))+"px");
+ s.innerHTML=list.map(function(v){return slip(v,f)}).join("");return s;
+}
+function data(){return voters.length?voters:demo}
+function pages(){return Math.max(1,Math.ceil(data().length/+$("per").value))}
+function render(){
+ var per=+$("per").value,n=pages();if(page>=n)page=n-1;if(page<0)page=0;
+ var w=$("sw"),s=sheet(data().slice(page*per,(page+1)*per));w.innerHTML="";w.appendChild(s);
+ s.style.zoom=Math.min(1,(w.clientWidth-20)/dims()[0]);s.style.filter=$("bw").checked?"grayscale(1)":"";
+ $("pg").textContent="পাতা "+bn(page+1)+" / "+bn(n);
+ $("cnt").textContent=voters.length?"মোট ভোটার: "+bn(voters.length)+" জন":"কোনো ভোটার যুক্ত হয়নি — নমুনা দেখানো হচ্ছে।";
+}
+function setList(arr){voters=arr;$("list").value=arr.map(function(v){return[v.sl,v.no,v.name,v.father,v.mother,v.job,v.dob,v.addr].join(", ")}).join("\n");page=0;render()}
+function rd(id,key,pid){$(id).addEventListener("change",function(e){var x=e.target.files[0];if(!x)return;var r=new FileReader();r.onload=function(){imgs[key]=r.result;var im=$(pid);im.src=r.result;im.hidden=false;render()};r.readAsDataURL(x)})}
+rd("photo","photo","photoP");rd("symbol","symbol","symbolP");
+$("csv").addEventListener("change",function(e){var x=e.target.files[0];if(!x)return;var r=new FileReader();r.onload=function(){$("list").value=r.result;voters=parse(r.result);page=0;render()};r.readAsText(x,"utf-8")});
+function field(b,label){var m=b.match(new RegExp(label+"\\s*[:：]\\s*([^:：]*?)(?=\\s*(?:ক্রমিক\\s*নং|নাম|ভোটার\\s*নং|পিতা|স্বামী|মাতা|পেশা|জন্ম\\s*তারিখ|ঠিকানা)\\s*[:：]|$)"));return m?m[1].replace(/[,\s]+$/,"").replace(/,/g,"،").trim():""}
+function extract(txt){var out=[];function one(b,m){var nm=field(b,"নাম");if(m&&nm)out.push({sl:m[1],no:field(b,"ভোটার\\s*নং"),name:nm,father:field(b,"পিতা")||field(b,"স্বামী"),mother:field(b,"মাতা"),job:field(b,"পেশা"),dob:field(b,"জন্ম\\s*তারিখ"),addr:field(b,"ঠিকানা")})}
+ txt.split(/(?=ক্রমিক\s*নং)/).forEach(function(b){one(b,b.match(/ক্রমিক\s*নং\s*[:：]?\s*([০-৯0-9]+)/))});
+ if(!out.length)txt.split(/(?=[০-৯0-9]{1,5}\s*[.।)]?\s*নাম\s*[:：])/).forEach(function(b){one(b,b.match(/^\s*([০-৯0-9]{1,5})/))});
+ return out}
+$("pdf").addEventListener("change",async function(e){
+ var files=[].slice.call(e.target.files);if(!files.length)return;var st=$("pst"),all="";
+ try{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ for(var k=0;k<files.length;k++){var doc=await pdfjsLib.getDocument({data:await files[k].arrayBuffer()}).promise;
+  for(var p=1;p<=doc.numPages;p++){st.textContent="পড়া হচ্ছে: "+bn(p)+"/"+bn(doc.numPages)+" পাতা…";var tc=await(await doc.getPage(p)).getTextContent();all+=tc.items.map(function(i){return i.str}).join(" ")+" "}}
+ var arr=extract(all);
+ if(arr.length){setList(arr);st.textContent="✅ PDF থেকে "+bn(arr.length)+" জন ভোটার পাওয়া গেছে। নিচের তালিকা মিলিয়ে নিন।"}
+ else if(all.trim().length>20){$("list").value=all.trim();st.textContent="⚠️ স্বয়ংক্রিয়ভাবে ভোটার আলাদা করা যায়নি। পড়া লেখা নিচে দেওয়া হয়েছে — এক লাইনে একজন করে সাজিয়ে 'তালিকা প্রয়োগ করুন' চাপুন।"}
+ else st.textContent="⚠️ PDF-এ কোনো লেখা নেই (স্ক্যান করা ছবি হতে পারে)। এ ধরনের PDF পড়া যাবে না — CSV দিন বা তথ্য পেস্ট করুন."}
+ catch(err){st.textContent="❌ PDF পড়তে সমস্যা হয়েছে। CSV বা পেস্ট করে চেষ্টা করুন।"}
+});
+$("apply").onclick=function(){voters=parse($("list").value);page=0;render()};
+$("demo").onclick=function(){setList(demo)};
+function chips(id,attr,fn){document.querySelectorAll("#"+id+" button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#"+id+" button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");fn(b.dataset[attr])}})}
+chips("designs","d",function(v){design=v;render()});
+function setOri(o){ori=o;document.querySelectorAll("#ori button").forEach(function(x){x.classList.toggle("on",x.dataset.o===o)});render()}
+chips("ori","o",setOri);
+["cand","mark","title","date","center","slogan","area","per","fs","font"].forEach(function(i){$(i).addEventListener("input",function(){$("fsv").textContent=bn($("fs").value);render()})});
+document.querySelectorAll("#fields input").forEach(function(c){c.onchange=render});
+$("pp").onclick=function(){page--;render()};$("pn").onclick=function(){page++;render()};
+window.addEventListener("resize",render);$("bw").onchange=render;$("showPh").onchange=render;$("showSy").onchange=render;
+async function makePDF(o){
+ setOri(o);var btns=[$("dp"),$("dl")],st=$("st");btns.forEach(function(b){b.disabled=true});
+ try{var J=window.jspdf.jsPDF,pdf=new J({orientation:o==="p"?"portrait":"landscape",unit:"mm",format:"a4"}),per=+$("per").value,n=pages(),d=dims(),stg=$("stage"),pw=o==="p"?210:297,ph=o==="p"?297:210;
+ if(document.fonts){var ff=$("font").value;await document.fonts.load('400 16px "'+ff+'"',"অআকখ");await document.fonts.load('700 16px "'+ff+'"',"অআকখ");await document.fonts.ready}
+ for(var p=0;p<n;p++){st.textContent="PDF তৈরি হচ্ছে… পাতা "+bn(p+1)+"/"+bn(n);var s=sheet(data().slice(p*per,(p+1)*per));stg.innerHTML="";stg.appendChild(s);
+  var cv=await html2canvas(s,{scale:2,backgroundColor:"#fff",useCORS:true});
+  if($("bw").checked){var x=cv.getContext("2d"),id=x.getImageData(0,0,cv.width,cv.height),a=id.data;for(var q=0;q<a.length;q+=4){var g=.299*a[q]+.587*a[q+1]+.114*a[q+2];g=g<140?g*.85:Math.min(255,g*1.08);a[q]=a[q+1]=a[q+2]=g}x.putImageData(id,0,0)}if(p)pdf.addPage("a4",o);pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,pw,ph)}
+ stg.innerHTML="";var blob=pdf.output("blob"),name="voter-slips-"+(o==="p"?"portrait":"landscape")+".pdf",dlc=null;
+ try{dlc=await claude.use("downloads")}catch(e){}
+ if(dlc){await dlc.save({filename:name,data:blob});st.textContent="✅ PDF প্রস্তুত ("+bn(n)+" পাতা)।"}
+ else{pdf.save(name);st.textContent="✅ PDF প্রস্তুত ("+bn(n)+" পাতা)।"}
+ }catch(err){st.textContent=(err&&err.code==="declined")?"ডাউনলোড বাতিল করা হয়েছে।":"❌ PDF তৈরি করা যায়নি, আবার চেষ্টা করুন।"}
+ btns.forEach(function(b){b.disabled=false});
+}
+$("dp").onclick=function(){makePDF("p")};$("dl").onclick=function(){makePDF("l")};
+var GUIDE_VIDEO="";/* ভিডিও দিতে চাইলে এখানে YouTube ভিডিওর ID বসান, যেমন "dQw4w9WgXcQ" */
+if(GUIDE_VIDEO){$("vid").innerHTML='<iframe src="https://www.youtube.com/embed/'+encodeURIComponent(GUIDE_VIDEO)+'" allowfullscreen loading="lazy"></iframe>'}
+render();
+</script>
+</body>
+</html>
